@@ -113,9 +113,9 @@ def _build_command(
         f"HTTP_METHOD={http_method}",
     ]
     if vus is not None:
-        env_args.extend(["-e", f"K6_VUS={vus}"])
+        env_args.extend(["-e", f"BENCH_VUS={vus}"])
     if total_requests is not None:
-        env_args.extend(["-e", f"K6_TOTAL_REQUESTS={total_requests}"])
+        env_args.extend(["-e", f"BENCH_TOTAL_REQUESTS={total_requests}"])
     if shutil.which("k6"):
         command = ["k6", "run", *env_args, "--summary-export", str(output_path), script]
     else:
@@ -156,7 +156,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     args = build_parser().parse_args()
-    output_dir = Path(args.output_dir)
+    # The Docker fallback maps this path into the container, so it must be absolute.
+    output_dir = Path(args.output_dir).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     name = args.name or f"{Path(args.script).stem}_{args.total_requests}req_{args.vus}vus"
     summary_path = output_dir / f"{name}.json"

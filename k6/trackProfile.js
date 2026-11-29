@@ -7,13 +7,14 @@ const requestErrorValidationTotal = new Counter('request_error_validation_total'
 const requestErrorClientTotal = new Counter('request_error_client_total');
 const requestErrorServerTotal = new Counter('request_error_server_total');
 
+// Not named K6_*: k6 reads those itself and replaces the scenario below.
 export const options = {
   scenarios: {
     drift_profile: {
       executor: 'shared-iterations',
-      vus: Number(__ENV.K6_VUS || 25),
-      iterations: Number(__ENV.K6_TOTAL_REQUESTS || 10000),
-      maxDuration: __ENV.K6_MAX_DURATION || '45m',
+      vus: Number(__ENV.BENCH_VUS || 25),
+      iterations: Number(__ENV.BENCH_TOTAL_REQUESTS || 10000),
+      maxDuration: __ENV.BENCH_MAX_DURATION || '45m',
     },
   },
   summaryTrendStats: ['avg', 'min', 'med', 'max', 'p(90)', 'p(95)', 'p(99)'],

@@ -79,7 +79,8 @@ def summarize_artifact(path: Path) -> dict[str, Any]:
     http_reqs = metrics.get("http_reqs", {})
     duration = metrics.get("http_req_duration", {})
     failed = metrics.get("http_req_failed", {})
-    vus = metrics.get("vus", metrics.get("vus_max", {}))
+    # "vus" is the count at the end of the run; "vus_max" is the number configured.
+    vus = metrics.get("vus_max", metrics.get("vus", {}))
     checks = metrics.get("checks", {})
     error_classes = {
         "transport": int(_metric_number(metrics, "request_error_transport_total", "count")),
