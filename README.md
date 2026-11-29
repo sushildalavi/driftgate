@@ -173,6 +173,28 @@ not been reproduced since.
 The k6 scripts use a `k6` namespace, which makes `/track` skip the legacy write and the document store, so they do not
 measure the full request path.
 
+### 32,000 requests, 200 virtual users
+
+Run on 28 November 2026 on one Apple M3 (Docker with 8 CPUs), with four API workers and PostgreSQL, MongoDB and the
+runtime guard in Docker. These use a namespace other than `k6`, so each request takes the full path, including the legacy
+write and the document store. No webhook subscriptions existed, so delivery is not measured. Other work was running on
+the machine, which is why the three runs differ.
+
+| Run | Requests | Failed | Throughput | p50 | p95 | p99 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 32,000 | 0 | 679 req/s | 201 ms | 736 ms | 1,316 ms |
+| 2 | 32,000 | 0 | 395 req/s | 350 ms | 1,432 ms | 2,577 ms |
+| 3 | 32,000 | 0 | 431 req/s | 364 ms | 1,042 ms | 1,715 ms |
+
+Summaries are in `docs/benchmarks/track_fullpath_32k_200vus_run*.json`. To repeat a run:
+
+```bash
+UVICORN_WORKERS=4 docker compose up -d --build postgres mongo runtime-guard
+python scripts/run_k6_benchmark.py --namespace bench --vus 200 --total-requests 32000
+```
+
+On Docker Desktop, add `--track-url http://host.docker.internal:8302/track` if `k6` is not installed locally.
+
 ## Limitations
 
 - Only the admin routes of the monitor are authenticated. Anyone who can reach the other ports can create subscriptions
